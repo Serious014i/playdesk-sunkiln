@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#130d0b">
+  <title>Sunkiln</title>
+  <link rel="icon" href="./icon.png" type="image/png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./sandbox-shim.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <main class="stage" id="stage">
+      <canvas id="board" class="board" aria-label="Kiln. Use the arrow keys to move, Enter to place, Space to tap the star."></canvas>
+      <header class="hud" id="hud">
+        <div class="readout">
+          <div class="energy"><svg class="bolt" viewBox="0 0 16 20" aria-hidden="true"><path d="M9.5 0 1 11.4h5.2L5 20l9.4-12.2H8.6z"/></svg><span id="energy">0</span></div>
+          <div class="rate"><span id="rate">0 W</span><span class="chip" id="stormChip" hidden></span><span class="chip" id="flareChip" hidden></span></div>
+        </div>
+        <div class="tools">
+          <button type="button" class="tool storm" id="stormButton" title="Sun storm: x2 output for 4 minutes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v3.4M12 18.6V22M2 12h3.4M18.6 12H22M5 5l2.3 2.3M16.7 16.7 19 19M19 5l-2.3 2.3M7.3 16.7 5 19"/></svg><b>x2</b>
+          </button>
+          <button type="button" class="tool" id="infoButton" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.4M12 7.4v.2"/></svg></button>
+          <button type="button" class="tool" id="soundButton" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 19V5L7.4 9.5z"/><path class="on" d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+          <button type="button" class="tool" id="pauseButton" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+        </div>
+      </header>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+      <footer class="bar" id="bar">
+        <div class="barText"><strong id="barTitle"></strong><span id="barNote"></span><i id="barMeter"><b></b></i></div>
+        <div class="barActions" id="barActions"></div>
+      </footer>
+    </main>
+
+    <aside class="panel" id="panel">
+      <nav class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="build">Build</button>
+        <button type="button" role="tab" data-tab="refire">Refire<em id="refireDot" hidden></em></button>
+        <button type="button" role="tab" data-tab="charts">Charts</button>
+        <button type="button" role="tab" data-tab="medals">Medals</button>
+      </nav>
+
+      <section class="page" data-page="build">
+        <div class="amounts" id="amounts">
+          <span>Upgrade by</span>
+          <button type="button" data-amount="1">1</button>
+          <button type="button" data-amount="10">10</button>
+          <button type="button" data-amount="max">Max</button>
+        </div>
+        <div class="scroll" id="rows"></div>
+      </section>
+
+      <section class="page" data-page="refire" hidden>
+        <div class="scroll">
+          <div class="fire">
+            <div class="fireText"><strong id="fireTitle"></strong><p id="fireNote"></p><i class="meter" id="fireMeter"><b></b></i></div>
+            <button type="button" class="primary" id="fireButton">Refire</button>
+          </div>
+          <div class="glazeLine"><span><b id="glaze">0</b> Glaze to spend</span><span id="glazeBonus"></span></div>
+          <div class="tree" id="tree"></div>
+          <div class="nodeCard" id="nodeCard"><div><strong id="nodeName"></strong><p id="nodeText"></p></div><button type="button" class="primary" id="nodeButton"></button></div>
+        </div>
+      </section>
+
+      <section class="page" data-page="charts" hidden>
+        <div class="scroll">
+          <div class="amounts" id="spans">
+            <span>Output</span>
+            <button type="button" data-span="recent">5 min</button>
+            <button type="button" data-span="run">This firing</button>
+          </div>
+          <canvas id="chart" class="chart" role="img" aria-label="Output over time"></canvas>
+          <h3>Output by kind</h3>
+          <div class="shares" id="shares"></div>
+          <h3>Records</h3>
+          <dl class="records" id="records"></dl>
+        </div>
+      </section>
+
+      <section class="page" data-page="medals" hidden>
+        <div class="glazeLine"><span id="medalCount"></span><span id="medalBonus"></span></div>
+        <div class="scroll medals" id="medals"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="title" id="title">
+    <canvas id="titleArt" aria-hidden="true"></canvas>
+    <div class="titleText">
+      <h1 aria-label="Sunkiln"><svg class="logo" viewBox="0 0 470 100" aria-hidden="true">
+        <g id="logoBack"><path d="M58 22C50 12 14 12 14 32c0 24 46 12 46 36 0 22-40 22-50 8"/><path d="M84 16v44c0 34 50 34 50 0V16"/><path d="M160 84V16l50 68V16"/><path d="M240 16v68M288 16l-46 38M258 42l32 42"/><path d="M318 16v68"/><path d="M346 16v68h38"/><path d="M408 84V16l50 68V16"/></g>
+        <g class="front"><path d="M58 22C50 12 14 12 14 32c0 24 46 12 46 36 0 22-40 22-50 8"/><path d="M84 16v44c0 34 50 34 50 0V16"/><path d="M160 84V16l50 68V16"/><path d="M240 16v68M288 16l-46 38M258 42l32 42"/><path d="M318 16v68"/><path d="M346 16v68h38"/><path d="M408 84V16l50 68V16"/></g>
+      </svg></h1>
+      <p>Wake a tiny star. Build a power plant around it.</p>
+      <button type="button" class="primary big" id="startButton">Light the kiln</button>
+      <small id="titleNote"></small>
+    </div>
+  </div>
+
+  <div class="veil" id="veil" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <h2 id="dialogTitle"></h2>
+      <div class="dialogBody" id="dialogBody"></div>
+      <div class="dialogActions" id="dialogActions"></div>
+    </div>
+  </div>
+
+  <script src="./js/bignum.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/achievements.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/save.js"></script>
+  <script src="./js/ads.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/art.js"></script>
+  <script src="./js/chart.js"></script>
+  <script src="./js/board.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

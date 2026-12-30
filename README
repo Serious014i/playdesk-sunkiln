@@ -1,0 +1,52 @@
+Sunkiln
+=======
+
+An idle energy tycoon. Tap a tiny star, set modules on the hexes around it, and
+arrange them so neighbours boost each other. Refire the kiln for Glaze, a
+permanent currency with its own upgrade tree.
+
+Run
+---
+Open index.html from any static file server. There is no build step and there
+are no dependencies.
+
+Files
+-----
+index.html          Page markup
+style.css           Layout for phones, embeds, desktops and 4K
+sandbox-shim.js     Storage and history fallbacks for sandboxed frames
+js/bignum.js        Very large numbers and their formatting
+js/data.js          Modules, prices, upgrades: all balance values
+js/achievements.js  Medals
+js/engine.js        Rules, with no page or clock access
+js/save.js          Saving, repair of damaged saves, text save codes
+js/ads.js           PlayDesk ad breaks
+js/audio.js         Synthesized sound and music
+js/art.js           Vector drawing
+js/board.js         Kiln rendering and pointer input
+js/chart.js         Output charts
+js/ui.js            Side panel, dialogs, messages
+js/main.js          Startup and the game loop
+
+Controls
+--------
+Mouse or touch: tap the star, pick a module and tap a hex, drag to move.
+Space           Tap the star
+1 to 8          Pick a module
+Arrows, Enter   Choose a hex, place or swap
+U, Q            Upgrade, change the upgrade amount
+X               Remove
+V               Catch a flare
+R               Open the next ring
+M, P, Esc       Mute, pause, back
+
+Saves
+-----
+The game saves on the device when the browser allows it. In a sandboxed frame a
+save may last only for the visit, so Pause > Save code gives a text code that
+restores everything, including energy earned since the code was made.
+
+Credits
+-------
+Original game. Copyright (c) 2026 Serious014i. All rights reserved. See LICENSE.
+All art and sound are drawn or synthesized by the code in this folder.
